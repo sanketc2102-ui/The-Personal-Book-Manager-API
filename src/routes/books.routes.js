@@ -6,12 +6,14 @@ import {
   updateBook,
 } from "../controllers/books.controllers.js";
 import { verifyJwt } from "../middlewares/auth.middleware.js";
+import validate from "../middlewares/validator.middleware.js";
+import { addBookValidator } from "../validators/books.validators.js";
 
 const router = Router();
 
 router.use(verifyJwt);
 
-router.route("/").get(addBook).post(getBooks);
+router.route("/").get(getBooks).post(addBookValidator, validate, addBook);
 
 router.route("/:id").put(updateBook).delete(deleteBook);
 
