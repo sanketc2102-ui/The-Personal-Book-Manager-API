@@ -69,6 +69,18 @@ const updateBook = async (req, res) => {
     .json(new ApiResponse(200, book, "Book updated successfully"));
 };
 
-const deleteBook = async (req, res) => {};
+const deleteBook = async (req, res) => {
+  const { id } = req.params;
+
+  const book = await Book.findOneAndDelete({ _id: id, user: req.user._id });
+
+  if (!book) {
+    throw new ApiError(404, "Book not found");
+  }
+
+  return res
+    .status(200)
+    .json(new ApiResponse(200, book, "Book deleted successfully"));
+};
 
 export { addBook, getBooks, updateBook, deleteBook };

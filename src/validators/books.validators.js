@@ -71,4 +71,13 @@ const updateBookValidator = [
     .withMessage(`Status must be one of: ${BOOK_STATUS.join(", ")}`),
 ];
 
-export { addBookValidator, getBooksValidator, updateBookValidator };
+const deleteBookValidator = [
+  param("id").isMongoId().withMessage("Invalid book id"),
+];
+
+export {
+  addBookValidator,
+  getBooksValidator,
+  updateBookValidator,
+  deleteBookValidator,
+};

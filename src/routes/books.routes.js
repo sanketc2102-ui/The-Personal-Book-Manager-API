@@ -9,6 +9,7 @@ import { verifyJwt } from "../middlewares/auth.middleware.js";
 import validate from "../middlewares/validator.middleware.js";
 import {
   addBookValidator,
+  deleteBookValidator,
   getBooksValidator,
   updateBookValidator,
 } from "../validators/books.validators.js";
@@ -25,6 +26,6 @@ router
 router
   .route("/:id")
   .put(updateBookValidator, validate, updateBook)
-  .delete(deleteBook);
+  .delete(deleteBookValidator, validate, deleteBook);
 
 export default router;
