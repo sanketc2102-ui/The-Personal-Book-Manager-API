@@ -10,6 +10,7 @@ import validate from "../middlewares/validator.middleware.js";
 import {
   addBookValidator,
   getBooksValidator,
+  updateBookValidator,
 } from "../validators/books.validators.js";
 
 const router = Router();
@@ -21,6 +22,9 @@ router
   .get(getBooksValidator, validate, getBooks)
   .post(addBookValidator, validate, addBook);
 
-router.route("/:id").put(updateBook).delete(deleteBook);
+router
+  .route("/:id")
+  .put(updateBookValidator, validate, updateBook)
+  .delete(deleteBook);
 
 export default router;

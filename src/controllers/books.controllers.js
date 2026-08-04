@@ -47,7 +47,27 @@ const getBooks = async (req, res) => {
   );
 };
 
-const updateBook = async (req, res) => {};
+const updateBook = async (req, res) => {
+  const { id } = req.params;
+  const { title, author, tags, status } = req.body;
+
+  const book = await Book.findOne({ _id: id, user: req.user._id });
+
+  if (!book) {
+    throw new ApiError(404, "Book not found");
+  }
+
+  if (title !== undefined) book.title = title;
+  if (author !== undefined) book.author = author;
+  if (tags !== undefined) book.tags = tags;
+  if (status !== undefined) book.status = status;
+
+  await book.save();
+
+  return res
+    .status(200)
+    .json(new ApiResponse(200, book, "Book updated successfully"));
+};
 
 const deleteBook = async (req, res) => {};
 
