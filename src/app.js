@@ -15,7 +15,14 @@ app.use(express.static("public"));
 app.use(cookieParser());
 
 // CORS Configuration
-app.use(cors());
+app.use(
+  cors({
+    origin: "http://localhost:3000/",
+    credentials: true,
+    allowedHeaders: ["Content-Type", "Authorization"],
+    methods: ["GET", "POST", "PUT", "DELETE"],
+  }),
+);
 
 // Routes
 app.use("/api/v1/auth", authRouter);

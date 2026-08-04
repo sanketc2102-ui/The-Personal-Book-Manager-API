@@ -1,5 +1,6 @@
 import { Router } from "express";
 import {
+  getMe,
   loginUser,
   logoutUser,
   signupUser,
@@ -20,6 +21,6 @@ router.route("/login").post(loginValidator, validate, loginUser);
 // secured route
 router.route("/logout").post(verifyJwt, logoutUser);
 
-router.route("/me");
+router.route("/me").get(verifyJwt, getMe);
 
 export default router;

@@ -74,4 +74,10 @@ const logoutUser = async (req, res, next) => {
     .json(new ApiResponse(200, {}, "Logout successful"));
 };
 
-export { signupUser, loginUser, logoutUser };
+const getMe = async (req, res, next) => {
+  return res
+    .status(200)
+    .json(new ApiResponse(200, req.user, "User fetched successfully"));
+};
+
+export { signupUser, loginUser, logoutUser, getMe };
