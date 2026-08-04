@@ -7,13 +7,19 @@ import {
 } from "../controllers/books.controllers.js";
 import { verifyJwt } from "../middlewares/auth.middleware.js";
 import validate from "../middlewares/validator.middleware.js";
-import { addBookValidator } from "../validators/books.validators.js";
+import {
+  addBookValidator,
+  getBooksValidator,
+} from "../validators/books.validators.js";
 
 const router = Router();
 
 router.use(verifyJwt);
 
-router.route("/").get(getBooks).post(addBookValidator, validate, addBook);
+router
+  .route("/")
+  .get(getBooksValidator, validate, getBooks)
+  .post(addBookValidator, validate, addBook);
 
 router.route("/:id").put(updateBook).delete(deleteBook);
 

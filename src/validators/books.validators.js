@@ -1,4 +1,4 @@
-import { body } from "express-validator";
+import { body, query } from "express-validator";
 
 const BOOK_STATUS = ["want-to-read", "reading", "completed"];
 
@@ -30,4 +30,13 @@ const addBookValidator = [
     .withMessage(`Status must be one of: ${BOOK_STATUS.join(", ")}`),
 ];
 
-export { addBookValidator };
+const getBooksValidator = [
+  query("status")
+    .optional()
+    .isIn(BOOK_STATUS)
+    .withMessage(`Status must be one of: ${BOOK_STATUS.join(", ")}`),
+
+  query("tag").optional().trim().isString().withMessage("Tag must be a string"),
+];
+
+export { addBookValidator, getBooksValidator };

@@ -20,7 +20,32 @@ const addBook = async (req, res) => {
     .json(new ApiResponse(201, book, "Book added successfully"));
 };
 
-const getBooks = async (req, res) => {};
+const getBooks = async (req, res) => {
+  const { status, tag } = req.query;
+
+  const filter = { user: req.user._id };
+
+  if (status) {
+    filter.status = status;
+  }
+
+  if (tag) {
+    filter.tags = { $in: [tag] };
+  }
+
+  const books = await Book.find(filter).sort({ createdAt: -1 });
+
+  return res.status(200).json(
+    new ApiResponse(
+      200,
+      {
+        totalBooks: books.length,
+        books,
+      },
+      "Books fetched successfully",
+    ),
+  );
+};
 
 const updateBook = async (req, res) => {};
 
