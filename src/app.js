@@ -3,6 +3,7 @@ import cors from "cors";
 import { errorHandler } from "./middlewares/error.middleware.js";
 import authRouter from "./routes/auth.route.js";
 import booksRouter from "./routes/books.routes.js";
+import dashboardRouter from "./routes/dashboard.routes.js";
 import cookieParser from "cookie-parser";
 
 const app = express();
@@ -27,6 +28,7 @@ app.use(
 // Routes
 app.use("/api/v1/auth", authRouter);
 app.use("/api/v1/books", booksRouter);
+app.use("/api/v1/dashboard", dashboardRouter);
 
 // Gloable Error handling
 app.use(errorHandler);
