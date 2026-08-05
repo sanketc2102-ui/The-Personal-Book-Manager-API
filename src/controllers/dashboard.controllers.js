@@ -64,9 +64,6 @@ const getDashboard = async (req, res) => {
     }))
     .sort((a, b) => b.count - a.count);
 
-  // Line chart — last 6 real calendar months (oldest -> newest), ending
-  // with the current month. Handles year rollover correctly (e.g. a
-  // window spanning Nov/Dec into Jan of the next year).
   const now = new Date();
 
   const last6Months = [];
