@@ -1,6 +1,21 @@
 import Book from "../model/bookSchema.js";
 import { ApiResponse } from "../utils/apiResponse.js";
 
+const MONTH_LABELS = [
+  "Jan",
+  "Feb",
+  "Mar",
+  "Apr",
+  "May",
+  "Jun",
+  "Jul",
+  "Aug",
+  "Sep",
+  "Oct",
+  "Nov",
+  "Dec",
+];
+
 const getDashboard = async (req, res) => {
   const userId = req.user._id;
 
@@ -49,39 +64,44 @@ const getDashboard = async (req, res) => {
     }))
     .sort((a, b) => b.count - a.count);
 
-  // Line chart
-  const months = [
-    "Jan",
-    "Feb",
-    "Mar",
-    "Apr",
-    "May",
-    "Jun",
-    "Jul",
-    "Aug",
-    "Sep",
-    "Oct",
-    "Nov",
-    "Dec",
-  ];
+  // Line chart — last 6 real calendar months (oldest -> newest), ending
+  // with the current month. Handles year rollover correctly (e.g. a
+  // window spanning Nov/Dec into Jan of the next year).
+  const now = new Date();
 
-  const monthlyCount = Array(12).fill(0);
+  const last6Months = [];
+  for (let i = 5; i >= 0; i--) {
+    const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+    last6Months.push({ year: d.getFullYear(), month: d.getMonth() });
+  }
 
-  books.forEach((book) => {
-    const month = new Date(book.createdAt).getMonth();
-    monthlyCount[month]++;
-  });
+  // cumulative, all-time: "how many books existed by the end of this month"
+  const readingProgress = last6Months.map(({ year, month }) => {
+    const endOfMonth = new Date(year, month + 1, 1); // exclusive upper bound
 
-  let running = 0;
+    const cumulativeCount = books.filter(
+      (book) => new Date(book.createdAt) < endOfMonth,
+    ).length;
 
-  const readingProgress = monthlyCount.map((count, index) => {
-    running += count;
+    const label =
+      year === now.getFullYear()
+        ? MONTH_LABELS[month]
+        : `${MONTH_LABELS[month]} ${String(year).slice(2)}`;
 
     return {
-      month: months[index],
-      books: running,
+      month: label,
+      books: cumulativeCount,
     };
   });
+
+  // Average books added per month, based on the same 6-month window
+  const windowStart = new Date(last6Months[0].year, last6Months[0].month, 1);
+
+  const booksAddedInWindow = books.filter(
+    (book) => new Date(book.createdAt) >= windowStart,
+  ).length;
+
+  const avgBooksPerMonth = Number((booksAddedInWindow / 6).toFixed(1));
 
   return res.status(200).json(
     new ApiResponse(
@@ -92,6 +112,7 @@ const getDashboard = async (req, res) => {
           completed,
           reading,
           wantToRead,
+          avgBooksPerMonth,
         },
         statusDistribution,
         topTags,
